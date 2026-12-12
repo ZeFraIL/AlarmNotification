@@ -111,10 +111,16 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void scheduleSelectedAlarm() {
+        if (calendar.getTimeInMillis() <= System.currentTimeMillis()) {
+            Toast.makeText(context, R.string.select_future_time, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        int requestCode = (int) (calendar.getTimeInMillis() % Integer.MAX_VALUE);
         Intent intent = new Intent(context, ReceiverAfterTime.class);
         PendingIntent pendingIntent = PendingIntent.getBroadcast(
                 context,
-                (int) calendar.getTimeInMillis(),
+                requestCode,
                 intent,
                 PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT
         );
@@ -216,7 +222,7 @@ public class MainActivity extends AppCompatActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == PERMISSION_REQUEST_CODE) {
             if (grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
-                Toast.makeText(this, "Notification permission granted", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, R.string.permission_granted, Toast.LENGTH_SHORT).show();
             }
         }
     }
